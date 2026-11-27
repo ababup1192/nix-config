@@ -144,9 +144,10 @@
       vim = "nvim";
 
       # nix設定
-      nix-switch = "sudo -H env NIX_CONFIG=\"access-tokens = github.com=$(gh auth token)\" nix run nix-darwin -- switch --flake ~/.config/nix-config#abab";
+      # sudo 配下だと open files 上限が 256 に戻り、tarball-cache の git 操作が "Too many open files" で落ちるので引き上げる
+      nix-switch = "sudo -H env NIX_CONFIG=\"access-tokens = github.com=$(gh auth token)\" sh -c 'ulimit -n 65536 && exec \"$0\" \"$@\"' nix run nix-darwin -- switch --flake ~/.config/nix-config#abab";
       nix-cd = "cd ~/.config/nix-config";
-      nix-update = "sudo -H env NIX_CONFIG=\"access-tokens = github.com=$(gh auth token)\" nix flake update";
+      nix-update = "sudo -H env NIX_CONFIG=\"access-tokens = github.com=$(gh auth token)\" sh -c 'ulimit -n 65536 && exec \"$0\" \"$@\"' nix flake update";
     };
 
     initContent = ''
